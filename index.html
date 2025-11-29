@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Para ti</title>
+
+<!-- ✔ NUEVA FUENTE (único agregado permitido) -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --w: 360px;
+    --h: 230px;
+    --envelope-main: #f2d1a6;
+    --envelope-flap: #e7be89;
+    --paper: #ffffff;
+  }
+
+  *{box-sizing:border-box}
+
+  /* ✔ FONDO ANIMADO (único cambio real) */
+  body{
+    margin:0;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family: "Poppins", Inter, system-ui, Arial;
+    padding:24px;
+    color:white;
+
+    background: linear-gradient(120deg,
+      #ff6b6b,
+      #feca57,
+      #1dd1a1,
+      #54a0ff,
+      #5f27cd,
+      #ff9ff3
+    );
+    background-size: 900% 900%;
+    animation: fondoAnimado 22s ease infinite;
+  }
+
+  @keyframes fondoAnimado {
+    0%   { background-position: 0% 50%; }
+    25%  { background-position: 50% 50%; }
+    50%  { background-position: 100% 50%; }
+    75%  { background-position: 50% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .wrap{
+    width:var(--w);
+    perspective:1100px;
+    text-align:center;
+  }
+
+  .scene{
+    width:100%;
+    height:var(--h);
+    position:relative;
+    margin:0 auto;
+    transform-style:preserve-3d;
+  }
+
+  .paper {
+    position:absolute;
+    left:24px;
+    width: calc(100% - 48px);
+    height: calc(100% - 36px);
+    top: 18px;
+    background: var(--paper);
+    border-radius:6px;
+    padding:18px;
+    box-shadow: 0 10px 30px rgba(12,16,24,0.14);
+    border: 1px solid rgba(0,0,0,0.06);
+    transform-origin: center bottom;
+    transform: translateY(0);
+    transition:
+      transform 700ms cubic-bezier(.2,.9,.2,1),
+      opacity 550ms ease;
+    z-index: 1;
+    overflow:auto;
+    opacity: 0;
+  }
+
+  .base {
+    position:absolute;
+    inset:0;
+    border-radius:10px;
+    background: var(--envelope-main);
+    border:1px solid rgba(0,0,0,0.06);
+    box-shadow: 0 12px 30px rgba(12,16,24,0.25);
+    z-index: 3;
+  }
+
+  .flap {
+    position:absolute;
+    left:0;
+    right:0;
+    top:0;
+    height:62%;
+    border-top-left-radius:10px;
+    border-top-right-radius:10px;
+    background: var(--envelope-flap);
+    clip-path: polygon(0 0, 100% 0, 50% 70%);
+    transform-origin: 50% 0%;
+    transform: rotateX(0deg);
+    transition: transform 700ms cubic-bezier(.2,.9,.2,1), opacity 400ms ease;
+    z-index: 5;
+    pointer-events: none;
+  }
+
+  .controls {
+    margin-top:16px;
+    display:flex;
+    justify-content:center;
+    gap:8px;
+  }
+  .btn {
+    padding:10px 16px;
+    border-radius:8px;
+    border:0;
+    cursor:pointer;
+    font-weight:600;
+    color:white;
+    background:#e63946;
+  }
+
+  .is-opening .flap { 
+    transform: rotateX(-140deg);
+    opacity: 0.8;
+  }
+  .is-opening .paper { 
+    transform: translateY(-84%);
+    opacity: 1;
+  }
+
+  .is-open .flap {
+    transform: rotateX(-140deg);
+    opacity: 0.8;
+  }
+  .is-open .paper {
+    transform: translateY(-84%);
+    opacity: 1;
+    z-index: 7;
+  }
+
+  .is-closing .paper {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  .is-closing .flap {
+    opacity: 1;
+  }
+</style>
+</head>
+
+<body>
+  <div class="wrap">
+    <h3 style="margin:0 0 12px 0">Para ti</h3>
+
+    <div class="scene" id="scene">
+      <div class="paper" id="paper">
+        <div>
+          <h4 style="margin:0 0 8px 0; color:black">Hola</h4>
+          <p style="color:black">Mi niña, te amo, feliz primer mes, no sabes lo feliz que me haces, tu me haces sentir totalmente seguro, y eres verdaderamente hermosa, quisiera quitarte todas esas inseguridades que tienes.</p>
+          <p style="color:black"><strong>Te amo</strong></p>
+          <p style="color:black">espero que todo siga bien scarlett, te quiero mucho mucho</p>
+        </div>
+      </div>
+
+      <div class="base" id="base"></div>
+      <div class="flap" id="flap"></div>
+    </div>
+
+    <div class="controls">
+      <button class="btn" id="toggleBtn">Abrir</button>
+    </div>
+  </div>
+
+<script>
+(function(){
+  const scene = document.getElementById('scene');
+  const flap = document.getElementById('flap');
+  const paper = document.getElementById('paper');
+  const btn = document.getElementById('toggleBtn');
+
+  let state = 'closed';
+  const flapDuration = 700;
+  const paperStartDelay = 120;
+  const paperDuration = 700;
+
+  function openSequence(){
+    if (state !== 'closed') return;
+    state = 'opening';
+    scene.classList.add('is-opening');
+
+    setTimeout(()=> { paper.style.zIndex = '7'; }, paperStartDelay + 60);
+
+    setTimeout(()=> {
+      scene.classList.remove('is-opening');
+      scene.classList.add('is-open');
+      state = 'open';
+      btn.textContent = 'Cerrar';
+      flap.style.zIndex = '2';
+    }, Math.max(flapDuration, paperStartDelay + paperDuration));
+  }
+
+  function closeSequence(){
+    if (state !== 'open') return;
+    state = 'closing';
+    scene.classList.remove('is-open');
+    scene.classList.add('is-closing');
+    flap.style.zIndex = '6';
+
+    setTimeout(()=> { paper.style.zIndex = '1'; }, paperDuration + 20);
+
+    setTimeout(()=> {
+      scene.classList.remove('is-closing');
+      state = 'closed';
+      btn.textContent = 'Abrir';
+    }, Math.max(flapDuration, paperDuration) + 40);
+  }
+
+  function toggle(){
+    if (state === 'closed') openSequence();
+    else if (state === 'open') closeSequence();
+  }
+
+  btn.addEventListener('click', toggle);
+})();
+</script>
+</body>
+</html>
